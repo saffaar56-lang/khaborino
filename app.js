@@ -66,14 +66,25 @@ function relativeTime(d){
  return d.toLocaleDateString('fa-IR')+' • '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
 }
 async function fetchFeed(src){
- // عبور از محدودیت CORS با پروکسی عمومی؛ اگر باز نشد، منبع حذف نمی‌شود و در بروزرسانی بعدی تلاش می‌شود
- const target='https://api.allorigins.win/raw?url='+encodeURIComponent(src.url);
- const res=await fetch(target);
- if(!res.ok) throw new Error(src.name);
- const xmlText=await res.text();
- const xml=new DOMParser().parseFromString(xmlText,'text/xml');
- const items=[...xml.querySelectorAll('item')].slice(0,25);
- return items.map(it=>{
+ const enc=encodeURIComponent(src.url);
+ const attempts=[
+  `proxy.php?url=${enc}`,                                                  // هاست ایرانی (PHP) — مطمئن‌ترین مسیر
+  `/rss?url=${enc}`,                                                     // سرور پایتون (server.py)
+  `https://api.allorigins.win/raw?url=${enc}`,
+  `https://api.codetabs.com/v1/proxy?quest=${enc}`,
+  `https://cors.isomorphic-git.org/${src.url}`,
+  src.url                                                                // مستقیم (اگر CORS اجازه دهد)
+ ];
+ let lastErr;
+ for(const target of attempts){
+   try{
+     const res=await fetch(target);
+     if(!res.ok) throw new Error('HTTP '+res.status);
+     const xmlText=await res.text();
+     if(!xmlText.includes('<item')) throw new Error('no items');
+     const xml=new DOMParser().parseFromString(xmlText,'text/xml');
+     const items=[...xml.querySelectorAll('item')].slice(0,25);
+     if(items.length) return items.map(it=>{
    const title=strip(it.querySelector('title')?.textContent);
    const desc=strip(it.querySelector('description')?.textContent);
    const link=it.querySelector('link')?.textContent.trim();
@@ -81,6 +92,9 @@ async function fetchFeed(src){
    const img=it.querySelector('enclosure')?.getAttribute('url')||it.querySelector('media\\\\:content')?.getAttribute('url')||'';
    return {title,desc,link,date:isNaN(date)?new Date():date,img,source:src.name,cat:categorize(title,desc,src.cat)};
  }).filter(x=>x.title&&x.link);
+   }catch(e){lastErr=e} // مسیر بعدی امتحان می‌شود
+ }
+ throw lastErr||new Error(src.name);
 }
 async function loadNews(showLoading=true){
  if(showLoading){$('#status').textContent='در حال اتصال به خبرگزاری‌ها...';$('#newsList').innerHTML='<div class="shimmer"></div>'.repeat(6)}
@@ -99,7 +113,8 @@ async function loadNews(showLoading=true){
  allNews.forEach(x=>{const shared=wordsOf(x.title).reduce((s,w)=>s+(freq[w]>1?freq[w]:0),0);const ageH=(now-x.date)/3600000;x.hotScore=shared*10+Math.max(0,48-ageH);x.isMedia=!!x.img||MEDIA_WORDS.some(w=>(x.title+x.desc).includes(w))});
  $('#countAll').textContent=faNum(allNews.length);
  $('#updatedAt').textContent=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- $('#status').textContent=ok?`خبرها از ${faNum(ok)} منبع به‌روز شد.`:'⚠️ فعلاً اتصال به خبرگزاری‌ها برقرار نشد. چند ثانیه دیگر دکمه بروزرسانی ⟳ را بزنید.';
+ const failed=SOURCES.filter((s,i)=>results[i].status!=='fulfilled').map(s=>s.name);
+ $('#status').textContent=ok?`خبرها از ${faNum(ok)} منبع به‌روز شد.${failed.length?' (فعلاً در دسترس نبود: '+failed.join('، ')+')':''}`:'⚠️ فعلاً اتصال به خبرگزاری‌ها برقرار نشد. چند ثانیه دیگر دکمه بروزرسانی ⟳ را بزنید.';
  renderCats();render();
 }
 function mainOf(x){return MAINS.find(m=>m.cats.includes(x.cat))?.id||'social'}
