@@ -1,13 +1,28 @@
-const CATEGORIES=[
- {id:'all',title:'همه اخبار',icon:'🗞️',color:'#0f2a5c'},
- {id:'political',title:'سیاسی',icon:'🏛️',color:'#7c3aed'},
- {id:'economic',title:'اقتصادی',icon:'📈',color:'#059669'},
- {id:'social',title:'اجتماعی',icon:'👥',color:'#d97706'},
- {id:'sport',title:'ورزشی',icon:'⚽',color:'#dc2626'},
- {id:'art',title:'هنری',icon:'🎬',color:'#db2777'},
- {id:'incident',title:'حوادث',icon:'🚨',color:'#ea580c'},
- {id:'tech',title:'علم و فناوری',icon:'💻',color:'#0891b2'},
+/* چهار دسته اصلی + زیرشاخه‌ها؛ دسته داخلی هر خبر همان cat قدیمی (political/economic/...) است */
+const MAINS=[
+ {id:'political',title:'سیاسی',icon:'🏛️',cats:['political'],subs:[
+   {id:'all',label:'همه سیاسی'},
+   {id:'domestic',label:'دولت و مجلس',kw:['مجلس','دولت','رئیس‌جمهور','وزیر','نماینده','قوه قضائیه','هیئت دولت']},
+   {id:'intl',label:'بین‌الملل',kw:['وزارت خارجه','دیپلماسی','تحریم','برجام','آمریکا','اروپا','روسیه','چین','جنگ','صلح','هسته‌ای']},
+   {id:'hot',label:'🔥 داغ‌های سیاسی',special:'hot'}]},
+ {id:'economic',title:'اقتصادی',icon:'📈',cats:['economic'],subs:[
+   {id:'all',label:'همه اقتصادی'},
+   {id:'market',label:'بورس و بازار',kw:['بورس','دلار','طلا','سکه','بازار','ارز','تورم','بانک']},
+   {id:'industry',label:'صنعت، خودرو و مسکن',kw:['خودرو','مسکن','نفت','گاز','واردات','صادرات','یارانه']},
+   {id:'hot',label:'🔥 داغ‌های اقتصادی',special:'hot'}]},
+ {id:'social',title:'اجتماعی',icon:'👥',cats:['social','incident','sport'],subs:[
+   {id:'all',label:'همه اجتماعی'},
+   {id:'incident',label:'🚨 حوادث',cat:'incident'},
+   {id:'sport',label:'⚽ ورزشی',cat:'sport'},
+   {id:'general',label:'عمومی',cat:'social'}]},
+ {id:'cultural',title:'فرهنگی',icon:'🎭',cats:['art','fun','tech'],subs:[
+   {id:'all',label:'همه فرهنگی'},
+   {id:'art',label:'🎬 هنری',cat:'art'},
+   {id:'tech',label:'💻 علم و فناوری',cat:'tech'},
+   {id:'fun',label:'😄 طنز و سرگرمی',cat:'fun'},
+   {id:'media',label:'🎥 چندرسانه‌ای',special:'media'}]},
 ];
+const CAT_LABELS={political:'سیاسی',economic:'اقتصادی',social:'اجتماعی',sport:'ورزشی',art:'هنری',incident:'حوادث',tech:'علم و فناوری',fun:'طنز و سرگرمی'};
 const KEYWORDS={
  incident:['حادثه','تصادف','آتش‌سوزی','آتش سوزی','زلزله','سیل','آتش','انفجار','قتل','سرقت','دزدی','کلاهبرداری','دستگیری','بازداشت','نجات','غرق','سقوط','برخورد','کشته','زخمی','اعدام','دادگاه','پلیس','آتش‌نشانی'],
  political:['سیاسی','دولت','مجلس','رئیس‌جمهور','وزارت خارجه','انتخابات','دیپلماسی','تحریم','برجام','جنگ','صلح','نماینده','قوه قضائیه','وزیر'],
@@ -15,8 +30,10 @@ const KEYWORDS={
  social:['اجتماعی','دانشگاه','مدرسه','آموزش','سلامت','بیمارستان','کرونا','زلزله','سیل','شهرداری','ترافیک','جمعیت','معلمان','دانشجو','هواشناسی'],
  sport:['فوتبال','ورزش','دیدار','بازیکن','مربی','قهرمانی','المپیک','والیبال','بسکتبال','کشتی','تکواندو','پرسپولیس','استقلال','لیگ','گل'],
  art:['هنری','سینما','فیلم','سریال','بازیگر','موسیقی','تئاتر','نمایشگاه','کتاب','هنرمند','جشنواره','کنسرت','ادبیات','شعر'],
- tech:['فناوری','علم','هوش مصنوعی','اینترنت','موبایل','گوشی','اپلیکیشن','رایانه','کامپیوتر','ربات','ماهواره','فضا','ناسا','اینستاگرام','تلگرام','واتساپ','گوگل','اپل','سامسونگ','سایبری','هک','استارتاپ','دیجیتال']
+ tech:['فناوری','علم','هوش مصنوعی','اینترنت','موبایل','گوشی','اپلیکیشن','رایانه','کامپیوتر','ربات','ماهواره','فضا','ناسا','اینستاگرام','تلگرام','واتساپ','گوگل','اپل','سامسونگ','سایبری','هک','استارتاپ','دیجیتال'],
+ fun:['طنز','جوک','خنده‌دار','خنده دار','سرگرمی','تفریح','بازی فکری','بازیگری','مجری','کمدی','دلنوشته','فان','خاطره','حاشیه','جنجال','سلبریتی','اینفلوئنسر']
 };
+const MEDIA_WORDS=['ویدیو','فیلم','تصاویر','عکس','گزارش تصویری','گالری','موشن','انیمیشن'];
 /* نام، آدرس RSS، دسته پیش‌فرض (اختیاری) */
 const SOURCES=[
  {name:'ایرنا',url:'https://www.irna.ir/rss/tp/0',cat:null},
@@ -27,7 +44,7 @@ const SOURCES=[
  {name:'خبرآنلاین',url:'https://www.khabaronline.ir/rss',cat:null},
  {name:'ورزش۳',url:'https://www.varzesh3.com/rss/all',cat:'sport'},
 ];
-let allNews=[],currentCat='all',shown=20,query='',bookmarks=new Set(JSON.parse(localStorage.getItem('bm')||'[]'));
+let allNews=[],currentMain='political',currentSub='all',shown=20,query='',bookmarks=new Set(JSON.parse(localStorage.getItem('bm')||'[]'));
 const $=s=>document.querySelector(s);
 const faNum=n=>Number(n).toLocaleString('fa-IR');
 const strip=t=>{const d=document.createElement('div');d.innerHTML=t||'';return d.textContent.trim()};
@@ -74,17 +91,36 @@ async function loadNews(showLoading=true){
  const seen=new Set();
  allNews=allNews.filter(x=>{if(seen.has(x.link))return false;seen.add(x.link);return true});
  allNews.sort((a,b)=>b.date-a.date);
+ // امتیاز داغ‌ترین‌ها: تیترهایی که واژه‌های کلیدی‌شان در خبرگزاری‌های دیگر هم تکرار شده + تازگی خبر
+ const freq={};
+ const wordsOf=t=>t.split(/[^\u0600-\u06FFa-zA-Z0-9]+/).filter(w=>w.length>3);
+ allNews.forEach(x=>wordsOf(x.title).forEach(w=>freq[w]=(freq[w]||0)+1));
+ const now=Date.now();
+ allNews.forEach(x=>{const shared=wordsOf(x.title).reduce((s,w)=>s+(freq[w]>1?freq[w]:0),0);const ageH=(now-x.date)/3600000;x.hotScore=shared*10+Math.max(0,48-ageH);x.isMedia=!!x.img||MEDIA_WORDS.some(w=>(x.title+x.desc).includes(w))});
  $('#countAll').textContent=faNum(allNews.length);
  $('#updatedAt').textContent=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  $('#status').textContent=ok?`خبرها از ${faNum(ok)} منبع به‌روز شد.`:'⚠️ فعلاً اتصال به خبرگزاری‌ها برقرار نشد. چند ثانیه دیگر دکمه بروزرسانی ⟳ را بزنید.';
  renderCats();render();
 }
-function filtered(){
- let list=allNews.filter(x=>currentCat==='all'||x.cat===currentCat);
- if(query) list=list.filter(x=>(x.title+x.desc).includes(query));
- return $('#sortSel').value==='old'?[...list].reverse():list;
+function mainOf(x){return MAINS.find(m=>m.cats.includes(x.cat))?.id||'social'}
+function currentMainObj(){return MAINS.find(m=>m.id===currentMain)}
+function subList(mainId){return allNews.filter(x=>mainOf(x)===mainId)}
+function applySub(list,sub){
+ if(!sub||sub.id==='all')return list;
+ if(sub.special==='hot')return [...list].sort((a,b)=>b.hotScore-a.hotScore).slice(0,20);
+ if(sub.special==='media')return list.filter(x=>x.isMedia);
+ if(sub.cat)return list.filter(x=>x.cat===sub.cat);
+ if(sub.kw)return list.filter(x=>sub.kw.some(w=>(x.title+x.desc).includes(w)));
+ return list;
 }
-function catTitle(id){return CATEGORIES.find(c=>c.id===id)?.title||'اجتماعی'}
+function filtered(){
+ const main=currentMainObj();
+ const sub=main.subs.find(s=>s.id===currentSub)||main.subs[0];
+ let list=applySub(subList(currentMain),sub);
+ if(query) list=list.filter(x=>(x.title+x.desc).includes(query));
+ return $('#sortSel').value==='old'&&sub.special!=='hot'?[...list].reverse():list;
+}
+function catTitle(id){return CAT_LABELS[id]||'اجتماعی'}
 function cardHTML(x){
  return `<article class="card" onclick="openNews('${encodeURIComponent(x.link)}')">
   ${x.img?`<img src="${x.img}" style="width:100%;height:150px;object-fit:cover;border-radius:12px" onerror="this.remove()">`:''}
@@ -102,7 +138,8 @@ window.openNews=l=>{
 };
 function render(){
  const list=filtered();
- $('#sectionTitle').textContent=catTitle(currentCat)+(query?` — نتایج «${query}»`:'');
+ const main=currentMainObj();const sub=main.subs.find(s=>s.id===currentSub)||main.subs[0];
+ $('#sectionTitle').textContent=main.title+(sub.id!=='all'?' ← '+sub.label.replace(/^[^ ]+ /, ''):'')+(query?` — نتایج «${query}»`:'');
  const first=list[0];
  $('#featured').innerHTML=(!query&&first)?`<div class="featured" onclick="openNews('${encodeURIComponent(first.link)}')"><span class="badge">🔴 مهم‌ترین خبر</span><h3>${first.title}</h3><p>${first.desc||''}</p><div class="meta"><span class="source">${first.source}</span><span>${relativeTime(first.date)}</span></div></div>`:'';
  const rest=query?list:list.slice(1);
@@ -110,12 +147,18 @@ function render(){
  $('#moreBtn').classList.toggle('hidden',rest.length<=shown);
 }
 function renderCats(){
- $('#categories').innerHTML=CATEGORIES.map(c=>{
-   const n=c.id==='all'?allNews.length:allNews.filter(x=>x.cat===c.id).length;
-   return `<button class="cat ${c.id===currentCat?'active':''}" onclick="selectCat('${c.id}')"><span class="ic">${c.icon}</span>${c.title}<br><small>${faNum(n)} خبر</small></button>`;
+ $('#categories').innerHTML=MAINS.map(m=>{
+   const n=subList(m.id).length;
+   return `<button class="cat ${m.id===currentMain?'active':''}" onclick="selectCat('${m.id}')"><span class="ic">${m.icon}</span>${m.title}<br><small>${faNum(n)} خبر</small></button>`;
+ }).join('');
+ const main=currentMainObj();
+ $('#subs').innerHTML=main.subs.map(s=>{
+   const n=applySub(subList(currentMain),s).length;
+   return `<button class="sub ${s.id===currentSub?'active':''}" onclick="selectSub('${s.id}')">${s.label} <small>${faNum(n)}</small></button>`;
  }).join('');
 }
-window.selectCat=id=>{currentCat=id;shown=20;renderCats();render();document.querySelector('main').scrollIntoView({behavior:'smooth'})};
+window.selectCat=id=>{currentMain=id;currentSub='all';shown=20;renderCats();render()};
+window.selectSub=id=>{currentSub=id;shown=20;renderCats();render()};
 $('#refreshBtn').onclick=()=>loadNews();
 $('#sortSel').onchange=render;
 $('#moreBtn').onclick=()=>{shown+=20;render()};
