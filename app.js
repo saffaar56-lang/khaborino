@@ -136,6 +136,32 @@ function filtered(){
  return $('#sortSel').value==='old'&&sub.special!=='hot'?[...list].reverse():list;
 }
 function catTitle(id){return CAT_LABELS[id]||'اجتماعی'}
+function adCardHTML(ad){
+ if(!ad)return '';
+ return `<div class="ad-card"><span class="ad-tag">تبلیغات</span>${ad.image?`<img src="${ad.image}" alt="" onerror="this.remove()">`:''}<h4>${ad.title||''}</h4><p>${ad.text||''}</p>${ad.url?`<a class="ad-btn" target="_blank" rel="noopener" href="${ad.url}">${ad.button||'مشاهده'}</a>`:''}</div>`;
+}
+let ADS=[],AD_CONTACT=null,AD_NETWORK=null;
+async function loadAds(){
+ let data;
+ try{data=await (await fetch('ads.json?v='+Date.now())).json();}catch(e){data=null}
+ if(Array.isArray(data)){ADS=data;}
+ else if(data&&typeof data==='object'){ADS=data.ads||[];AD_CONTACT=data.contact||null;AD_NETWORK=data.network||null;}
+ else{ADS=[];}
+ const pick=()=>ADS.length?ADS[Math.floor(Math.random()*ADS.length)]:null;
+ const top=$('#adTop'),bot=$('#adBottom');
+ if(top)top.innerHTML=adCardHTML(pick());
+ if(bot)bot.innerHTML=adCardHTML(pick());
+ // اطلاعات تماس رزرو تبلیغ (از ads.json)
+ const box=document.querySelector('.ad-contact');
+ if(box&&AD_CONTACT){
+   const btns=box.querySelector('.ad-contact-btns');
+   if(btns)btns.innerHTML=`${AD_CONTACT.eitaa?`<a class="ad-btn" href="https://eitaa.com/${AD_CONTACT.eitaa}" target="_blank" rel="noopener">🟣 ایتا</a>`:''}${AD_CONTACT.bale?`<a class="ad-btn" href="https://ble.ir/${AD_CONTACT.bale}" target="_blank" rel="noopener">🟢 بله</a>`:''}${AD_CONTACT.phone?`<a class="ad-btn" href="tel:${AD_CONTACT.phone}">📞 ${AD_CONTACT.eitaa||AD_CONTACT.phone}</a>`:''}`;
+   const hint=box.querySelector('small');if(hint)hint.textContent='';
+ }
+ // جایگاه شبکه تبلیغاتی (یکتانت/مدیااد/تپسل): اگر کد HTML تبلیغ در ads.json بخش network.script وارد شده باشد، نمایش داده می‌شود
+ const net=$('#adNetwork');
+ if(net&&AD_NETWORK&&AD_NETWORK.script){net.innerHTML=AD_NETWORK.script;}
+}
 function cardHTML(x){
  return `<article class="card" onclick="openNews('${encodeURIComponent(x.link)}')">
   ${x.img?`<img src="${x.img}" style="width:100%;height:150px;object-fit:cover;border-radius:12px" onerror="this.remove()">`:''}
@@ -148,7 +174,8 @@ window.openNews=l=>{
  const x=allNews.find(n=>n.link===decodeURIComponent(l));if(!x)return;
  $('#readerBody').innerHTML=`<div class="meta"><span class="badge">${catTitle(x.cat)}</span><span class="source">${x.source}</span><span>${relativeTime(x.date)}</span></div>
  ${x.img?`<img src="${x.img}" onerror="this.remove()">`:''}<h2 style="line-height:1.8">${x.title}</h2><p>${x.desc||'خلاصه خبر در منبع موجود است؛ برای خواندن متن کامل وارد سایت خبرگزاری شوید.'}</p>
- <a class="open-link" target="_blank" href="${x.link}">خواندن خبر کامل در ${x.source} ←</a>`;
+ <a class="open-link" target="_blank" href="${x.link}">خواندن خبر کامل در ${x.source} ←</a>
+ <div style="margin-top:18px">${ADS.length?adCardHTML(ADS[Math.floor(Math.random()*ADS.length)]):''}</div>`;
  reader.showModal();
 };
 function render(){
@@ -158,7 +185,10 @@ function render(){
  const first=list[0];
  $('#featured').innerHTML=(!query&&first)?`<div class="featured" onclick="openNews('${encodeURIComponent(first.link)}')"><span class="badge">🔴 مهم‌ترین خبر</span><h3>${first.title}</h3><p>${first.desc||''}</p><div class="meta"><span class="source">${first.source}</span><span>${relativeTime(first.date)}</span></div></div>`:'';
  const rest=query?list:list.slice(1);
- $('#newsList').innerHTML=rest.slice(0,shown).map(cardHTML).join('')||'<p class="status">خبری پیدا نشد. دسته دیگری را انتخاب کنید یا بعداً بروزرسانی کنید.</p>';
+ const cards=rest.slice(0,shown);
+ const parts=cards.map(cardHTML);
+ if(!query&&cards.length>6&&ADS.length)parts.splice(6,0,adCardHTML(ADS[Math.floor(Math.random()*ADS.length)]));
+ $('#newsList').innerHTML=parts.join('')||'<p class="status">خبری پیدا نشد. دسته دیگری را انتخاب کنید یا بعداً بروزرسانی کنید.</p>';
  $('#moreBtn').classList.toggle('hidden',rest.length<=shown);
 }
 function renderCats(){
@@ -182,6 +212,7 @@ $('#themeBtn').onclick=e=>{document.body.classList.toggle('dark');e.target.textC
 if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark');$('#themeBtn').textContent='☀️'}
 $('#liveDate').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 setInterval(()=>loadNews(false),5*60*1000); // بروزرسانی خودکار هر ۵ دقیقه
+loadAds();
 loadNews();
 /* نصب PWA / APK */
 let deferredPrompt;

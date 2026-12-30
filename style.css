@@ -42,4 +42,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;line-height:2;padding
 .install{padding:11px 22px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;cursor:pointer}
 .shimmer{height:160px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));animation:s 1.2s infinite}
 @keyframes s{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
+.ad-slot{margin:14px 0}.ad-card{background:linear-gradient(135deg,#fff7ed,#ffe8cc);border:1px dashed #e08a1e;border-radius:16px;padding:18px;text-align:center;color:#7a4400;position:relative}
+body.dark .ad-card{background:#2a2113;color:#ffd9a0}
+.ad-card .ad-tag{position:absolute;top:8px;left:10px;font-size:10px;background:#e08a1e;color:#fff;padding:2px 8px;border-radius:10px}
+.ad-card h4{margin:4px 0 8px;font-size:17px}.ad-card p{margin:0 0 12px;font-size:13px;line-height:1.9}
+.ad-card img{max-width:100%;border-radius:12px;margin-bottom:10px}
+.ad-card a.ad-btn{display:inline-block;background:#e08a1e;color:#fff;padding:10px 24px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
+.ad-contact{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}
+.ad-contact h3{margin:0 0 10px}.ad-contact p{margin:0 0 14px;line-height:2;color:var(--muted)}
+.ad-contact-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ad-contact .ad-btn{background:#e08a1e;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:bold}
 @media(max-width:560px){.hero h1{font-size:23px}.cat{min-width:102px}}

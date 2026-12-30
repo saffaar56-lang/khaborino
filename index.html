@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a5c">
-<meta name="description" content="خبررسان ایرانی — چهار بخش اصلی: سیاسی، اقتصادی، اجتماعی و فرهنگی؛ هر بخش با زیرشاخه‌های خودش">
-<title>خبرینو | اخبار ایران</title>
+<meta name="description" content="خبرینو — اخبار ایران و جهان، لحظه‌به‌لحظه از ایرنا، ایسنا، مهر، فارس و تسنیم؛ سیاسی، اقتصادی، اجتماعی و فرهنگی">
+<title>خبرینو | اخبار ایران و جهان</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="logo">خ</span><div><strong>خبرینو</strong><small>اخبار ایران، لحظه‌به‌لحظه</small></div></div>
+  <div class="brand"><span class="logo">خ</span><div><strong>خبرینو</strong><small>اخبار ایران و جهان، لحظه‌به‌لحظه</small></div></div>
   <div class="actions">
     <button id="themeBtn" class="icon-btn" title="حالت شب/روز">🌙</button>
     <button id="refreshBtn" class="icon-btn" title="بروزرسانی">⟳</button>
@@ -20,8 +20,8 @@
 </header>
 
 <section class="hero">
-  <h1>امروز چه خبر است؟</h1>
-  <p id="liveDate">در حال دریافت آخرین اخبار...</p>
+  <h1>اخبار ایران و جهان</h1>
+  <p id="liveDate">امروز چه خبر است؟ در حال دریافت آخرین اخبار...</p>
   <div class="search"><input id="searchInput" placeholder="جستجو در خبرها... مثلاً: بورس، فوتبال، سینما"><span>⌕</span></div>
   <div class="stats">
     <span>خبر دریافت‌شده: <b id="countAll">۰</b></span>
@@ -35,6 +35,8 @@
 <main>
   <div class="section-head"><h2 id="sectionTitle">همه اخبار</h2><select id="sortSel"><option value="new">جدیدترین اول</option><option value="old">قدیمی‌ترین اول</option></select></div>
   <div id="featured"></div>
+  <!-- جایگاه تبلیغ بالای لیست (از ads.json پر می‌شود) -->
+  <div id="adTop" class="ad-slot"></div>
   <div id="status" class="status">در حال اتصال به خبرگزاری‌ها...</div>
   <div id="newsList" class="grid"></div>
   <button id="moreBtn" class="more hidden">نمایش خبرهای بیشتر</button>
@@ -46,6 +48,21 @@
 </dialog>
 
 <footer>
+  <!-- جایگاه تبلیغ پایین صفحه -->
+  <div id="adBottom" class="ad-slot"></div>
+  <!-- رزرو تبلیغ مستقیم -->
+  <div class="ad-contact">
+    <h3>📣 تبلیغ شما در خبرینو</h3>
+    <p>خبرینو هر روز بین هزاران خوانندهٔ خبر در سراسر ایران و جهان دیده می‌شود.<br>برای رزرو جایگاه تبلیغ (بالای صفحه، وسط خبرها و داخل خبر) با ما تماس بگیرید:</p>
+    <p class="ad-contact-btns">
+      <a class="ad-btn" href="https://eitaa.com/saffaar" target="_blank" rel="noopener">🟣 ایتا</a>
+      <a class="ad-btn" href="https://ble.ir/m_saffaar" target="_blank" rel="noopener">🟢 بله</a>
+      <a class="ad-btn" href="tel:+989108350400">📞 09108350400</a>
+    </p>
+    <small>شماره تماس از فایل <bdi>ads.json</bdi> خوانده می‌شوند؛ تا وقتی واردشان نکرده‌اید، این بخش فقط نمونه است.</small>
+  </div>
+  <!-- جایگاه شبکه تبلیغاتی (یکتانت/مدیااد/تپسل): کد تأییدیه بعد از دریافت اینجا قرار می‌گیرد -->
+  <div id="adNetwork" class="ad-slot"></div>
   <p>منابع: ایرنا، ایسنا، مهر، فارس، تسنیم، خبرآنلاین، ورزش۳ و ... — خبرها مستقیماً و به‌صورت خودکار از خروجی RSS خبرگزاری‌ها دریافت و از جدید به قدیم مرتب می‌شوند.</p>
   <button id="installBtn" class="install hidden">📲 نصب اپ روی گوشی</button>
 </footer>
